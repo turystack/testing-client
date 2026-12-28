@@ -1,0 +1,45 @@
+{
+	"license": "MIT",
+	"name": "@turystack/testing-client",
+	"description": "The client of the test audience (/api/v1/test): open a run, create its people, read its mailbox, clean it up; and the stage a suite targets. Plain fetch, no test runner, no server code: the web and native suites share it.",
+	"private": false,
+	"version": "1.0.0",
+	"packageManager": "pnpm@10.12.3",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"files": [
+		"dist"
+	],
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/turystack/testing-client.git"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"check": "biome check ./src",
+		"check:fix": "biome check --write ./src",
+		"prepack": "pnpm run build",
+		"test": "vitest run",
+		"test:cov": "vitest run --coverage",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.4",
+		"@types/node": "^24.0.0",
+		"@vitest/coverage-v8": "^4.1.10",
+		"typescript": "^7.0.2",
+		"vitest": "^4.1.10"
+	}
+}
