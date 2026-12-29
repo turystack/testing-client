@@ -3,7 +3,7 @@
 	"name": "@turystack/testing-client",
 	"description": "The client of the test audience (/api/v1/test): open a run, create its people, read its mailbox, clean it up; and the stage a suite targets. Plain fetch, no test runner, no server code: the web and native suites share it.",
 	"private": false,
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"packageManager": "pnpm@10.12.3",
 	"type": "module",
 	"sideEffects": false,
