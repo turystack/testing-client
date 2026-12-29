@@ -40,7 +40,10 @@ Node 20 or later. The API under test serves the test audience, `/api/v1/test`, f
 import { readStageTarget, TestAudienceClient } from '@turystack/testing-client'
 
 const target = readStageTarget() // API_URL, TEST_API_KEY and STAGE
-const run = await new TestAudienceClient(target).openRun()
+const audience = new TestAudienceClient(target)
+const run = await audience.openRun()
+
+await audience.assertRunIsSeen(run.runId)
 
 try {
   const tenant = await run.createTenant('orders')
@@ -60,7 +63,7 @@ try {
 | `siteOrigin(target, app)` | The address of one site: `AUTH_APP_URL` for `auth`, `<APP>_ORIGIN` for the others |
 | `originVariable(app)` | The name of the variable that address is read from |
 | `outsideProduction(environment?)` | `true` when the stage is not `prd`, to skip a case that writes |
-| `new TestAudienceClient(target)` | The client of `/api/v1/test`: `openRun()` opens a run, `run(runId)` returns to one already open |
+| `new TestAudienceClient(target)` | The client of `/api/v1/test`: `openRun()` opens a run, `run(runId)` returns to one already open, `assertRunIsSeen(runId)` throws where the product's routes do not see the run (an edge that drops its headers) |
 | `TestAudienceRequestError` | A refusal of the API, with its `status` and `body` |
 
 A run, `TestRunClient`:

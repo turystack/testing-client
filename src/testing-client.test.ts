@@ -166,6 +166,36 @@ describe('TestAudienceClient', () => {
 		)
 	})
 
+	it('refuses to start where the product routes do not see the run', async () => {
+		const audience = new TestAudienceClient(readStageTarget(ENVIRONMENT))
+		const fetch = vi.fn(
+			async (_url: string, _init: RequestInit) =>
+				new Response('', {
+					headers: {
+						'x-test-run-id': 'e2e-1',
+					},
+					status: 404,
+				}),
+		)
+
+		vi.stubGlobal('fetch', fetch)
+
+		await expect(audience.assertRunIsSeen('e2e-1')).resolves.toBeUndefined()
+		expect(fetch).toHaveBeenCalledWith(
+			'https://api.dev.acme.com/api/v1/test-run-probe',
+			{
+				headers: {
+					'x-api-key': 'key',
+					'x-test-run-id': 'e2e-1',
+				},
+				method: 'POST',
+			},
+		)
+		await expect(audience.assertRunIsSeen('e2e-2')).rejects.toThrow(
+			'does not see the run a request names',
+		)
+	})
+
 	it('throws the refusal with what the audience answered', async () => {
 		vi.stubGlobal(
 			'fetch',

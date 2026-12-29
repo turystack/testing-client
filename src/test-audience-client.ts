@@ -1,6 +1,7 @@
 import type { StageTarget } from './stage-target.js'
 
 const API_KEY_HEADER = 'x-api-key'
+const RUN_HEADER = 'x-test-run-id'
 const BASE_PATH = '/api/v1/test'
 
 /**
@@ -102,6 +103,32 @@ export class TestAudienceClient {
 		}>('POST', '/runs')
 
 		return this.run(run_id)
+	}
+
+	/**
+	 * Refuses to start a suite whose run the product routes do not see: an
+	 * edge that drops the headers would make its writes real data. The path is
+	 * no route of the product; the API names the run back whatever it answers.
+	 */
+	async assertRunIsSeen(runId: string): Promise<void> {
+		const response = await fetch(
+			`${this.target.apiUrl}/api/v1/test-run-probe`,
+			{
+				headers: {
+					[API_KEY_HEADER]: this.target.apiKey,
+					[RUN_HEADER]: runId,
+				},
+				method: 'POST',
+			},
+		)
+
+		await response.body?.cancel()
+
+		if (response.headers.get(RUN_HEADER) !== runId) {
+			throw new Error(
+				`${this.target.apiUrl} does not see the run a request names: its edge must forward x-test-run-id and x-api-key to the API and x-test-run-id back, and the API must run @turystack/nestjs-testing 2 or later`,
+			)
+		}
 	}
 
 	/** A client for a run already open — the id the global setup provided. */
